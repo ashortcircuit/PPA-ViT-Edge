@@ -1,12 +1,15 @@
-# 👁️ PPA-ViT-Edge: An Edge-Deployable Vision Transformer for Peripapillary Atrophy Detection in Glaucoma Screening
+# 👁️ PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma screening by Peripapillary Atrophy Detection
 
 **Official Open-Source Release for the Paper:**
-> **"PPA-ViT-Edge: An Edge-Deployable Vision Transformer for Peripapillary Atrophy Detection in Glaucoma Screening"**
+> **"PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma screening by Peripapillary Atrophy Detection"**
 >
 > *Juan Herón Rodríguez-Reséndiz & Jorge Francisco Martínez-Carballido (2027)*
 ---
 
-This repository provides the curated cross-validation splits, fold reconstruction tools, and standalone edge inference code for **"PPA-ViT-Edge"**. Our framework combines anatomical peripapillary ring isolation (via Optic Disc core subtraction and Topological Smart Exclusion) with a customized **384x384** Vision Transformer (`M5`) featuring Learnable Attention Pooling, achieving **84.68% accuracy** and **~785 ms end-to-end latency** on a standalone **Raspberry Pi 5**.
+This repository provides the reproducible cross-validation split manifests, fold reconstruction tools, and standalone edge inference code for **PPA-ViT-Edge**. Our framework combines anatomical peripapillary ring isolation (Optic Disc core subtraction and Topological Smart Exclusion) with a customized **384×384** Vision Transformer featuring Learnable Attention Pooling and a three-layer regularized MLP head, evaluated in two configurations that share an identical **85.24 MB** INT8 ONNX inference graph on a standalone **Raspberry Pi 5** (~785 ms classification-stage latency per ring, ~419 MB peak RAM):
+
+- **M5 (`PPA-ViT-Edge`, Standard Cross-Entropy):** Best clinical generalist on the **curated gradable cohort** ($N=1,807$), achieving **84.68% accuracy**, **84.46% balanced accuracy**, and **83.20% PPA sensitivity** on Raspberry Pi 5 with zero INT8 accuracy loss.
+- **M6 (`PPA-ViT-Edge+`, Cost-Sensitive & Label-Smoothed):** Trained with $\mathcal{L}_{\text{WSCE}}$ ($\mathbf{w}=[1.0, 1.5]$, $\varepsilon=0.05$) for robustness on the **complete unfiltered KAIMRC archive** ($N=1,994$), achieving **76.23% accuracy** and **75.49% balanced accuracy** on Raspberry Pi 5.
 
 ## 📖 Citation
 
@@ -14,7 +17,7 @@ If you use this repository, the curated/processed images, or the exported ONNX m
 
 ```bibtex
 @article{Rodriguez2027PPAViTEdge,
-  title={PPA-ViT-Edge: An Edge-Deployable Vision Transformer for Peripapillary Atrophy Detection in Glaucoma Screening},
+  title={PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma screening by Peripapillary Atrophy Detection},
   author={Rodríguez-Reséndiz, Juan Herón and Martínez-Carballido, Jorge Francisco},
   journal={Submission Pending},
   year={2027}
@@ -24,22 +27,27 @@ If you use this repository, the curated/processed images, or the exported ONNX m
 ## 📁 Repository Structure & Release Assets
 
 ### In this Repository (Code & Splits)
-* `lista_folds_dataset.csv`: Master cross-validation table detailing the exact `Train` and `Test` assignments across `Fold_1`, `Fold_2`, and `Fold_3` for all 1,807 curated images (1,026 `Non-PPA` and 781 `PPA`).
-* `build_folds.py`: Automated utility script that reads `lista_folds_dataset.csv` and organizes the extracted dataset images into the 3-fold directory structure (`Fold_1`, `Fold_2`, and `Fold_3`).
+- `lista_folds_dataset.csv`: Master cross-validation table detailing the exact `Train` and `Test` assignments across `Fold_1`, `Fold_2`, and `Fold_3` for the 1,807 curated gradable images (1,026 `Non-PPA` and 781 `PPA`).
+- `lista_folds_dataset_full_database.csv`: Exhaustive, non-overlapping 3-fold cross-validation table detailing the exact `Train` and `Test` assignments across `Fold_1`, `Fold_2`, and `Fold_3` for the complete unfiltered KAIMRC archive (1,994 images: 1,126 `Non-PPA` and 868 `PPA`).
+- `build_folds.py`: Automated utility script that reads a split manifest (`lista_folds_dataset.csv` or `lista_folds_dataset_full_database.csv`) and organizes the extracted dataset images into the 3-fold directory structure (`Fold_1`, `Fold_2`, and `Fold_3`).
 
 ### In [GitHub Releases](../../releases) (Dataset & Trained Weights)
-Due to file size, the preprocessed image cohort and quantized model weights are hosted in the **[Releases](../../releases)** section:
-1. **`Curated_Preprocessed_Datset.zip` (~454 MB)**: All 1,807 curated and preprocessed peripapillary ring images ready for training and evaluation.
-2. **Quantized INT8 ONNX Weights (~85.24 MB each)**:
-   * `PPA_ViT_Edge_M5_Fold1_int8.onnx`
-   * `PPA_ViT_Edge_M5_Fold2_int8.onnx`
-   * `PPA_ViT_Edge_M5_Fold3_int8.onnx`
+Due to file size, the complete preprocessed dataset and quantized model weights are hosted in the **[Releases](../../releases)** section:
+1. **`Preprocessed_Dataset.zip`**: All 1,994 preprocessed peripapillary ring images (1,126 `Non-PPA` and 868 `PPA`) ready for reconstructing both the curated (1,807) and full unfiltered (1,994) cohorts.
+2. **Quantized INT8 ONNX Weights — M5 (`PPA-ViT-Edge`, Curated Cohort: 1,807 images, ~85.24 MB each)**:
+   - `PPA_ViT_Edge_M5_Fold1_int8.onnx`
+   - `PPA_ViT_Edge_M5_Fold2_int8.onnx`
+   - `PPA_ViT_Edge_M5_Fold3_int8.onnx`
+3. **Quantized INT8 ONNX Weights — M6 (`PPA-ViT-Edge+`, Full Unfiltered Archive: 1,994 images, ~85.24 MB each)**:
+   - `PPA_ViT_Edge_M6_Fold1_full_int8.onnx`
+   - `PPA_ViT_Edge_M6_Fold2_full_int8.onnx`
+   - `PPA_ViT_Edge_M6_Fold3_full_int8.onnx`
 
 ---
 
 ## 🖼️ Overview of the Preprocessed Dataset
 
-All images provided in `Curated_Preprocessed_Datset.zip` have already been processed through our two-phase anatomical pipeline:
+All images provided in `Preprocessed_Dataset.zip` have already been processed through our two-phase anatomical pipeline:
 1. **Phase 1 (Optic Disc Core Subtraction & Ring Isolation):** Suppresses the bright optic disc core (delineated via a domain-adapted SAM 2.1 Hiera-Tiny model) and isolates the surrounding peripapillary zone using proportional elliptical morphological operators. *(Note: The SAM 2.1 OD segmentation weights and preprocessing scripts are available upon reasonable request to the corresponding author).*
 2. **Phase 2 (Topological Flood-Fill Smart Exclusion):** Applies $K=6$ red-channel intensity clustering with a radial flood-fill topological guard (`IsClosedRing`) to remove residual neuroretinal rim glare and camera artifacts without rupturing the annular ring continuity.
 
@@ -49,21 +57,23 @@ All images provided in `Curated_Preprocessed_Datset.zip` have already been proce
 
 To recreate the exact `Fold_1`, `Fold_2`, and `Fold_3` directory tree used in the paper:
 
-1. Download **`Curated_Preprocessed_Datset.zip`** from the [Releases](../../releases) page and extract it into the root of this repository.
-2. Run the fold reconstruction script:
+1. Download **`Preprocessed_Dataset.zip`** from the [Releases](../../releases) page and extract it into the root of this repository.
+2. Select the target manifest in `build_folds.py` (`lista_folds_dataset.csv` for the curated 1,807 cohort or `lista_folds_dataset_full_database.csv` for the full 1,994 archive) and run the fold reconstruction script:
    ```bash
    python build_folds.py
+   ```
 3. The script will generate the `Dataset_3Folds/` directory containing `Fold_1`, `Fold_2`, and `Fold_3` with their respective `Train/` and `Test/` subdirectories (`PPA` and `Non-PPA`).
 
 ## 🍓 Edge Inference on Raspberry Pi 5 (ONNX Runtime)
-The quantized PPA-ViT-Edge (M5) models run entirely on the ARM CPU of a Raspberry Pi 5 using onnxruntime without external accelerators.
+Both the M5 (`PPA-ViT-Edge`) and M6 (`PPA-ViT-Edge+`) quantized models share an identical INT8 ONNX graph and run entirely on the ARM CPU of a Raspberry Pi 5 using `onnxruntime` without external accelerators.
 
 1. Install Dependencies
    ```bash
    pip install onnxruntime opencv-python numpy
+   ```
 
 2. Standalone Inference Script (`raspi_inference.py`)
-   Download any of the PPA_ViT_Edge_M5_FoldX_int8.onnx checkpoints and the preprocessed dataset from **[Releases](../../releases)**, and run the following script on any image from the extracted dataset:
+   Download any `PPA_ViT_Edge_M5_FoldX_int8.onnx` (curated) or `PPA_ViT_Edge_M6_FoldX_full_int8.onnx` (full unfiltered) checkpoint alongside `Preprocessed_Dataset.zip` from **[Releases](../../releases)**, and run the following script on any image from the extracted dataset:
 
 ```python
 """
@@ -75,6 +85,7 @@ import numpy as np
 import onnxruntime as ort
 
 # ===================== CONFIGURATION =====================
+# Use PPA_ViT_Edge_M5_Fold1_int8.onnx (curated) or PPA_ViT_Edge_M6_Fold1_full_int8.onnx (full unfiltered)
 ONNX_MODEL_PATH = "PPA_ViT_Edge_M5_Fold1_int8.onnx"
 IMAGE_PATH = "Dataset_3Folds/Fold_1/Test/PPA/1000_2_exclusion.png"  # Path to any preprocessed image
 INPUT_SIZE = (384, 384)
@@ -111,7 +122,7 @@ if __name__ == "__main__":
     session = ort.InferenceSession(ONNX_MODEL_PATH, sess_options, providers=["CPUExecutionProvider"])
     input_name = session.get_inputs()[0].name
 
-    # End-to-End Latency Measurement (Preprocessing + Forward Pass)
+    # Classification-Stage Latency Measurement (Preprocessing + Forward Pass)
     t0 = time.perf_counter()
     input_tensor = preprocess_image(IMAGE_PATH)
     t_infer_start = time.perf_counter()
@@ -119,23 +130,24 @@ if __name__ == "__main__":
     t_end = time.perf_counter()
 
     pure_latency_ms = (t_end - t_infer_start) * 1000
-    e2e_latency_ms = (t_end - t0) * 1000
+    total_cls_latency_ms = (t_end - t0) * 1000
 
     logits = outputs[0][0]
     probs = softmax(logits)
     pred_idx = int(np.argmax(probs))
 
-    print("=" * 50)
-    print(f"Predicted Class    : {CLASSES[pred_idx]}")
-    print(f"Confidence         : {probs[pred_idx] * 100:.2f}% (Non-PPA: {probs[0]*100:.1f}%, PPA: {probs[1]*100:.1f}%)")
-    print(f"Pure Inference     : {pure_latency_ms:.2f} ms")
-    print(f"End-to-End Latency : {e2e_latency_ms:.2f} ms")
-    print("=" * 50)
+    print("=" * 55)
+    print(f"Predicted Class             : {CLASSES[pred_idx]}")
+    print(f"Confidence                  : {probs[pred_idx] * 100:.2f}% (Non-PPA: {probs[0]*100:.1f}%, PPA: {probs[1]*100:.1f}%)")
+    print(f"Pure Inference Latency      : {pure_latency_ms:.2f} ms")
+    print(f"Total Classification Latency: {total_cls_latency_ms:.2f} ms")
+    print("=" * 55)
 ```
-## 📊 Dataset Attribution & References
-The preprocessed images provided in `Curated_Preprocessed_Datset.zip` are derived from the publicly available **PPA data for glaucoma screening** dataset curated by the **King Abdullah International Medical Research Center (KAIMRC)** and hosted on the **Harvard Dataverse** under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** license.
 
-If you use the curated dataset splits or pretrained models in this repository, please cite the original dataset creators alongside our work:
+## 📊 Dataset Attribution & References
+The preprocessed images provided in `Preprocessed_Dataset.zip` are derived from the publicly available **PPA data for glaucoma screening** dataset curated by the **King Abdullah International Medical Research Center (KAIMRC)** and hosted on the **Harvard Dataverse** under **CC0 1.0 / CC BY 4.0** open-access terms.
+
+If you use the dataset splits or pretrained models in this repository, please cite the original dataset creators alongside our work:
 
 Dataset Reference:
 
@@ -172,9 +184,9 @@ Foundational Benchmark Publication:
 
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 
-This project, including the fold reconstruction scripts, curated cross-validation splits (`lista_folds_dataset.csv`), and exported INT8 ONNX models (`PPA_ViT_Edge_M5_Fold1_int8.onnx`, `PPA_ViT_Edge_M5_Fold2_int8.onnx`, `PPA_ViT_Edge_M5_Fold3_int8.onnx`), is licensed under the **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)** license.
+This project, including the fold reconstruction scripts, cross-validation splits (`lista_folds_dataset.csv` and `lista_folds_dataset_full_database.csv`), and exported INT8 ONNX models (`PPA_ViT_Edge_M5_Fold1_int8.onnx`, `PPA_ViT_Edge_M5_Fold2_int8.onnx`, `PPA_ViT_Edge_M5_Fold3_int8.onnx`, `PPA_ViT_Edge_M6_Fold1_full_int8.onnx`, `PPA_ViT_Edge_M6_Fold2_full_int8.onnx`, and `PPA_ViT_Edge_M6_Fold3_full_int8.onnx`), is licensed under the **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)** license.
 
-*(Note: The underlying retinal images in `Curated_Preprocessed_Datset.zip` are adapted from the PPA data for glaucoma screening dataset by Almazroa, Ahmed (2022) and remain governed by the original **CCO 1.0** license).*
+*(Note: The underlying retinal images in `Preprocessed_Dataset.zip` are adapted from the PPA data for glaucoma screening dataset by Almazroa, Ahmed (2022) and remain governed by the original **CC0 1.0 / CC BY 4.0** terms).*
 
 **Under the following terms:**
 - **Attribution:** You must give appropriate credit, provide a link to the license, and cite our paper alongside the original dataset creators (Almazroa, 2022; Almansour et al., 2022).
