@@ -1,7 +1,7 @@
-# 👁️ PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma screening by Peripapillary Atrophy Detection
+# 👁️ PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma Screening by Peripapillary Atrophy Detection
 
 **Official Open-Source Release for the Paper:**
-> **"PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma screening by Peripapillary Atrophy Detection"**
+> **"PPA-ViT-Edge: Anatomically Guided Vision Transformer for Edge-Based Glaucoma Screening by Peripapillary Atrophy Detection"**
 >
 > *Juan Herón Rodríguez-Reséndiz & Jorge Francisco Martínez-Carballido (2027)*
 ---
